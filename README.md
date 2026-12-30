@@ -6,17 +6,28 @@ A Windows x64 BepInEx plugin that connects Bongo Waifu to Lovense Remote on your
 
 ## Install
 
-1. Close the game. Install [BepInEx 5.4.23.2 for Windows x64](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2) for the Mono build. See [Windows loader setup](LOADER.md) if startup fails on stripped Unity libraries.
-2. Copy only `BongoPulse.dll` from a release or local build into `BepInEx/plugins` under the game directory. Keep one active copy. The optional SHA-256 file lets you check the downloaded DLL with `Get-FileHash .\BongoPulse.dll -Algorithm SHA256`.
-3. Launch through Steam. Check `BepInEx/LogOutput.log` for BongoPulse and the Lovense tab installation message.
+1. Close Bongo Waifu and install [BepInEx 5.4.23.2 for Windows x64 (Mono)](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.2).
+2. Download **BongoPulse.dll** from the release assets. Copy it into `BepInEx/plugins` in the game folder, replacing any previous copy.
+3. Launch through Steam and open the **waveform tab** in Settings. If the tab is missing, see [Windows loader setup](LOADER.md).
+
+## Connect Lovense Remote
+
+1. Pair one vibration-capable device with Lovense Remote on your phone. Connect your phone and PC to the same local network.
+2. Open **Discover → Game Mode** and enable **LAN**.
+3. In the waveform tab, enter the phone's IPv4 address and matching port, then select **Save**. Prefer HTTPS. Use HTTP only on a trusted network.
+4. Select **Test Connection** to check the device without vibration. Start at low strength, check **Enable Lovense**, then select **Test Pulse** to feel a pulse.
+
+Uncheck **Enable Lovense** to stop, or press **F10** if the game's hotkeys are enabled.
+
+## Compatibility and verification
+
+To verify your download, compare `Get-FileHash .\BongoPulse.dll -Algorithm SHA256` with the release checksum. Check `BepInEx/LogOutput.log` for the plugin and tab installation messages.
 
 The supported `Assembly-CSharp.dll` module version ID is `4481ae23-ba73-41ce-9aeb-bd39bad4d711`. The plugin disables its hooks on a mismatch. Review the hooks and native UI paths before supporting another game build.
 
 ## Use
 
-Connect one vibration-capable device to Lovense Remote. In **Discover > Game Mode**, enable LAN. Put the PC and phone on the same local network. In the waveform tab, enter the phone's private IPv4 address and matching port. Use HTTPS when available. HTTP is unencrypted and should only be used on a trusted network.
-
-**Test Connection** checks for a single connected device without vibration. **Enable Lovense** arms the plugin. Once ready, **Test Pulse** and **Test Climax** activate the device. Pulses remain active while settings are open. Start at low strength.
+Once connected and enabled, **Test Pulse** and **Test Climax** activate the device. Pulses remain active while settings are open.
 
 | Control | Default | Behavior |
 | --- | --- | --- |
@@ -71,7 +82,9 @@ git push -u origin release/v1.7.0
 
 1. Open a pull request from that branch into `main` in the same repository. Use exactly `release/vMAJOR.MINOR.PATCH` with no leading zeros. Each number must be between 0 and 65534.
 2. Review the preview build. The branch supplies the assembly and BepInEx versions automatically. No source edits or manual tags are needed.
-3. Merge the pull request on GitHub. Actions rebuilds the merged commit and runs the tests. Once verification passes, it tags that commit as `v1.7.0` and publishes **BongoPulse v1.7.0** with the DLL and SHA-256 checksum. The release body includes GitHub-generated changes and the Install section above.
+3. Merge the pull request on GitHub. Actions rebuilds the merged commit and runs the tests. Once verification passes, it tags that commit as `v1.7.0` and publishes **BongoPulse v1.7.0** with the DLL and SHA-256 checksum.
+
+The first stable release uses [launch highlights](.github/first-release.md). Later releases use [GitHub's changelog categories](.github/release.yml). Label feature PRs `feature`, improvements `enhancement` or `improvement`, and fixes `bug` or `fix`. Other PRs appear under Other Changes. Use `skip-changelog` or `release` to omit a PR. Each release includes the installation and connection steps above.
 
 Enable Actions and allow the built-in GitHub token to create version tags and releases. Only the publish job requests write access. Direct pushes to main, fork PRs, unmerged PRs and tag pushes cannot publish. An existing tag pointing elsewhere stops publication. If publishing fails after tagging, retry the failed job for the same commit.
 

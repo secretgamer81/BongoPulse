@@ -53,9 +53,10 @@ jobs:
         run: |
           ./tools/Prepare-Release.ps1 -Tag '${{ steps.version.outputs.tag }}'
           $readme = Get-Content README.md -Raw
-          if ($readme -notmatch '(?ms)^## Install\r?\n.+?(?=^## |\z)') { throw 'Missing installation guide' }
+          if ($readme -notmatch '(?ms)^## Install\r?\n.+?^## Connect Lovense Remote\r?\n.+?(?=^## )') { throw 'Missing setup guide' }
           $url = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/blob/$(git rev-parse HEAD)/LOADER.md"
           $Matches[0].Trim().Replace('(LOADER.md)', "($url)") | Set-Content artifacts/INSTALL.md
+          Copy-Item .github/first-release.md artifacts/HIGHLIGHTS.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: BongoPulse
@@ -63,6 +64,7 @@ jobs:
             artifacts/BongoPulse.dll
             artifacts/BongoPulse.dll.sha256
             artifacts/INSTALL.md
+            artifacts/HIGHLIGHTS.md
           if-no-files-found: error
 
   release:
@@ -93,10 +95,25 @@ jobs:
           set -euo pipefail
           sha256sum --check BongoPulse.dll.sha256
           api="repos/$GITHUB_REPOSITORY"
-          gh api --method POST "$api/releases/generate-notes" \
-            -f tag_name="$TAG" -f target_commitish="$SHA" --jq '.body' > changes.md
+          previous=$(gh api --paginate "$api/releases" \
+            --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name')
+          if [[ -z "$previous" ]]; then
+            cp HIGHLIGHTS.md changes.md
+          else
+            gh api --method POST "$api/releases/generate-notes" \
+              -f tag_name="$TAG" -f target_commitish="$SHA" --jq '.body' > generated.md
+            # Drop the release PR and headings left empty by its removal.
+            awk -v pr="$PR" '
+              /^#+ / { heading=$0; next }
+              /^[[:space:]]*$/ { next }
+              $0 ~ (" in (https?://[^ ]+/pull/|#)" pr "[[:space:]]*$") { next }
+              /^\*\*Full Changelog/ { heading=""; print "" }
+              heading { print "\n" heading "\n"; heading="" }
+              { print }
+            ' generated.md > changes.md
+          fi
           {
-            printf '## Changelog\n\nRelease PR #%s\n\n' "$PR"
+            printf '%s\n\n' 'BongoPulse connects Bongo Waifu to a Lovense device through Lovense Remote on your phone. Configure it in the waveform tab in Settings.'
             cat changes.md
             printf '\n\n'
             cat INSTALL.md
