@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="BepInEx.BaseLib" Version="5.4.21" IncludeAssets="compile" PrivateAssets="all" />
+    <ProjectReference Include="../references/UI/UnityEngine.UI.csproj" Private="false" />
+    <ProjectReference Include="../references/TMP/Unity.TextMeshPro.csproj" Private="false" />
+  </ItemGroup>
+</Project>

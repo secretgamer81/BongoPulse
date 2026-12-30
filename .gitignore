@@ -1,0 +1,27 @@
+# Local build output and external dependencies
+/build/
+/BepInEx/
+/LovenseMod/
+/Runtime/
+/BongoWaifu_Data/
+*.dll*
+*.exe
+*.pdb
+*.zip
+*.7z
+
+# Local settings, credentials and diagnostics
+*.cfg
+*.ini
+*.log
+*.user
+.env*
+layout.txt
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+bin/
+obj/
+artifacts/

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version Condition="'$(BongoPulseVersion)' == ''">1.6.0</Version>
+    <Version Condition="'$(BongoPulseVersion)' != ''">$(BongoPulseVersion)</Version>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <PackageReference Include="BepInEx.BaseLib" Version="5.4.21" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="HarmonyX" Version="2.9.0" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" IncludeAssets="compile" PrivateAssets="all" />
+    <ProjectReference Include="references/UI/UnityEngine.UI.csproj" Private="false" />
+    <ProjectReference Include="references/TMP/Unity.TextMeshPro.csproj" Private="false" />
+    <ProjectReference Include="references/Spine/spine-csharp.csproj" Private="false" />
+  </ItemGroup>
+  <Target Name="GeneratePluginVersion" BeforeTargets="CoreCompile">
+    <WriteLinesToFile File="$(IntermediateOutputPath)PluginVersion.g.cs"
+      Lines="internal static class PluginVersion { internal const string Value = &quot;$(Version)&quot;%3B }"
+      Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)PluginVersion.g.cs" />
+    </ItemGroup>
+  </Target>
+</Project>
